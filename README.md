@@ -22,14 +22,12 @@ randomness, and no dependencies.
 
 ## Install
 
-Once published:
-
 ```sh
 blood pkg add github:Zul-Qarnain/blood-unicode-segmentation@v0.1.0 --name unicode_segmentation
 blood pkg lock
 ```
 
-Or from the blood.supply registry, once listed there:
+Or from the [blood.supply registry](https://blood.supply/registry/#/zul-qarnain/unicode_segmentation):
 
 ```sh
 blood pkg add zul-qarnain/unicode_segmentation
