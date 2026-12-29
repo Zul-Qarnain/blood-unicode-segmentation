@@ -3,7 +3,7 @@
 [![CI](https://github.com/Zul-Qarnain/blood-unicode-segmentation/actions/workflows/ci.yml/badge.svg)](https://github.com/Zul-Qarnain/blood-unicode-segmentation/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Blood 0.0.26](https://img.shields.io/badge/Blood-0.0.26-red.svg)](https://github.com/anomalyco/blood)
-[![Tests](https://img.shields.io/badge/tests-29%20offline-brightgreen.svg)](#develop)
+[![Tests](https://img.shields.io/badge/tests-32%20offline-brightgreen.svg)](#develop)
 
 **Grapheme cluster, word and sentence boundaries for
 [Blood](https://github.com/anomalyco/blood)** — split text
@@ -23,7 +23,7 @@ randomness, and no dependencies.
 ## Install
 
 ```sh
-blood pkg add github:Zul-Qarnain/blood-unicode-segmentation@v0.1.0 --name unicode_segmentation
+blood pkg add github:Zul-Qarnain/blood-unicode-segmentation@v0.1.1 --name unicode_segmentation
 blood pkg lock
 ```
 
@@ -90,6 +90,11 @@ offsets into the string, exactly as in Rust.
 | `split_word_bounds(s)` | `split_word_bounds` | Every segment; joins back to `s` |
 | `split_word_bound_indices(s)` | `split_word_bound_indices` | Segments with byte offsets |
 | `unicode_sentences(s)` | `unicode_sentences` | Only segments with an alphanumeric character |
+| `unicode_sentence_indices(s)` | — | Sentences with byte offsets (fills Rust's asymmetry) |
+| `word_count(s)` / `sentence_count(s)` | — | Convenience counts |
+| `grapheme_truncate(s, limit, is_extended)` | — | First `limit` clusters, never split |
+| `grapheme_reverse(s, is_extended)` | — | Clusters reversed, never split |
+| `is_grapheme_boundary(s, offset, is_extended)` | `GraphemeCursor::is_boundary` (whole-string) | Byte offset on a cluster boundary? |
 | `split_sentence_bounds(s)` | `split_sentence_bounds` | Every segment; joins back to `s` |
 | `split_sentence_bound_indices(s)` | `split_sentence_bound_indices` | Segments with byte offsets |
 | `unicode_version()` | `UNICODE_VERSION` | `(18, 0, 0)` |
@@ -197,16 +202,16 @@ blood test
 blood run unicode_segmentation.examples.count_and_truncate.main
 ```
 
-29 offline tests: the Rust crate's documented vectors, a
+32 offline tests: the Rust crate's documented vectors, a
 375-case subset of the official Unicode vectors, plus
 Bangla, emoji-sequence and edge cases.
 
 ## Contributing
 
-Issues and pull requests are welcome. Please **star the
-repository first** — starring is how this small project gets
-discovered, and a star-gate check blocks merging until you have.
-See [CONTRIBUTING.md](CONTRIBUTING.md).
+Issues and pull requests are welcome — see
+[CONTRIBUTING.md](CONTRIBUTING.md). Starring the repository
+is appreciated and helps discovery, but it is not required
+to contribute or merge.
 
 ## License
 

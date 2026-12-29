@@ -1,7 +1,7 @@
 /// Grapheme cluster, word and sentence boundaries for Blood, ported from the Rust unicode-segmentation crate 1.14.0 (Unicode 18.0.0, UAX #29): extended and legacy graphemes with Indic conjunct (GB9c) and emoji ZWJ rules, unicode words, and sentences, with byte-offset indices. Pure Blood, no capabilities.
 Package {
     name: "unicode_segmentation"
-    version: "0.1.0"
+    version: "0.1.1"
     caps: []
     toolchain: "0.0.26"
 }

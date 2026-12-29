@@ -14,7 +14,7 @@ Rust unicode-segmentation 1.14.0 semantics and tables
 ## Install
 
 ```sh
-blood pkg add github:Zul-Qarnain/blood-unicode-segmentation@v0.1.0 --name unicode_segmentation
+blood pkg add github:Zul-Qarnain/blood-unicode-segmentation@v0.1.1 --name unicode_segmentation
 blood pkg lock
 ```
 

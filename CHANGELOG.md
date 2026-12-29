@@ -4,6 +4,26 @@ All notable changes to blood-unicode-segmentation are
 documented here. The format follows Keep a Changelog, and
 versions follow SemVer.
 
+## [0.1.1] - 2026-12-29
+
+### Fixed
+
+- CI: commit the empty `package.lock` (`Lock { deps: [] }`)
+  so `blood pkg fetch` succeeds for this zero-dependency
+  package instead of failing with `manifest missing:
+  package.lock`.
+- Docs: remove the false star-gate claim from README and
+  CONTRIBUTING; no such check exists and starring is not
+  required to merge.
+
+### Added
+
+- `unicode_sentence_indices` (Rust has word indices but no
+  sentence-indices iterator), `word_count`, `sentence_count`,
+  `grapheme_truncate`, `grapheme_reverse` and
+  `is_grapheme_boundary` convenience helpers, with tests
+  (32 offline tests total).
+
 ## [0.1.0] - 2026-12-29
 
 ### Added

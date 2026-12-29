@@ -14,17 +14,6 @@ fn codepoints(s: str) -> u64 {
     n
 }
 
-// First `limit` grapheme clusters, never half a conjunct or
-// half an emoji sequence.
-fn truncate_graphemes(s: str, limit: u64) -> str {
-    let parts = unicode_segmentation.graphemes(s, true)
-    let out = ""
-    for i in 0..parts.len() {
-        if i >= limit { break }
-        out.push(parts[i])
-    }
-    out
-}
 
 fn show(s: str) {
     let _ = dbg(
@@ -43,8 +32,8 @@ pub fn main() {
     show("1️⃣")
     show("café")
 
-    let _ = dbg("truncate বাংলাদেশ to 2 graphemes: ${truncate_graphemes("বাংলাদেশ", 2)}")
-    let _ = dbg("truncate 👨‍👩‍👧‍👦🇧🇩ok to 2 graphemes: ${truncate_graphemes("👨‍👩‍👧‍👦🇧🇩ok", 2)}")
+    let _ = dbg("truncate বাংলাদেশ to 2 graphemes: ${unicode_segmentation.grapheme_truncate("বাংলাদেশ", 2, true)}")
+    let _ = dbg("truncate 👨‍👩‍👧‍👦🇧🇩ok to 2 graphemes: ${unicode_segmentation.grapheme_truncate("👨‍👩‍👧‍👦🇧🇩ok", 2, true)}")
 
     let text = "ঢাকা বাংলাদেশের রাজধানী। এটি বড় শহর।"
     let _ = dbg("words: ${unicode_segmentation.unicode_words(text)}")
@@ -62,5 +51,9 @@ pub fn main() {
     let _ = dbg(
         "sentence bound indices: ${unicode_segmentation.split_sentence_bound_indices(text)}",
     )
+    let _ = dbg("sentence indices: ${unicode_segmentation.unicode_sentence_indices(text)}")
+    let _ = dbg("word count: ${unicode_segmentation.word_count(text)} sentence count: ${unicode_segmentation.sentence_count(text)}")
+    let _ = dbg("reverse ঢাকা: ${unicode_segmentation.grapheme_reverse("ঢাকা", true)}")
+    let _ = dbg("boundary ঢাকা@6: ${unicode_segmentation.is_grapheme_boundary("ঢাকা", 6, true)} @3: ${unicode_segmentation.is_grapheme_boundary("ঢাকা", 3, true)}")
     let _ = dbg("unicode version: ${unicode_segmentation.unicode_version()}")
 }

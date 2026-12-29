@@ -885,3 +885,64 @@ pub fn split_sentence_bound_indices(s: str) -> Vec<(u64, str)> {
     let bounds = sentence_bounds(decoded.0, packed_all(decoded.0))
     segment_indices(s, decoded.1, bounds)
 }
+
+/// The sentences of `s` with their byte offsets. Convenience
+/// counterpart of `unicode_sentences` (Rust has
+/// `unicode_word_indices` but no sentence-indices iterator;
+/// this fills that asymmetry with identical filtering).
+pub fn unicode_sentence_indices(s: str) -> Vec<(u64, str)> {
+    let decoded = decode(s)
+    let all = packed_all(decoded.0)
+    let bounds = sentence_bounds(decoded.0, all)
+    alphanumeric_segment_indices(s, decoded.1, bounds, all)
+}
+
+/// How many words `unicode_words(s)` returns.
+pub fn word_count(s: str) -> u64 {
+    unicode_words(s).len()
+}
+
+/// How many sentences `unicode_sentences(s)` returns.
+pub fn sentence_count(s: str) -> u64 {
+    unicode_sentences(s).len()
+}
+
+/// First `limit` grapheme clusters of `s`, never splitting a
+/// cluster. `limit` 0 gives `""`; a limit past the end gives
+/// `s` unchanged.
+pub fn grapheme_truncate(s: str, limit: u64, is_extended: bool) -> str {
+    let parts = graphemes(s, is_extended)
+    let out = ""
+    for i in 0..parts.len() {
+        if i >= limit { break }
+        out.push(parts[i])
+    }
+    out
+}
+
+/// `s` with its grapheme clusters in reverse order. Clusters
+/// themselves are never split, so conjuncts, flags and emoji
+/// ZWJ sequences survive reversal intact.
+pub fn grapheme_reverse(s: str, is_extended: bool) -> str {
+    let parts = graphemes(s, is_extended)
+    let out = ""
+    let i = parts.len()
+    while i > 0 {
+        i = i - 1
+        out.push(parts[i])
+    }
+    out
+}
+
+/// True when byte `offset` falls on a grapheme cluster
+/// boundary of `s` (0 and `s.len()` always do; offsets inside
+/// a cluster or inside a multi-byte codepoint do not).
+pub fn is_grapheme_boundary(s: str, offset: u64, is_extended: bool) -> bool {
+    if offset == 0 || offset == s.len() { return true }
+    if offset > s.len() { return false }
+    let indices = grapheme_indices(s, is_extended)
+    for i in 0..indices.len() {
+        if indices[i].0 == offset { return true }
+    }
+    false
+}

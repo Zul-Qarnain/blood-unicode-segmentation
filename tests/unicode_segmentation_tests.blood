@@ -272,3 +272,48 @@ test "segments always join back to the input" {
         assert joined(unicode_segmentation.split_sentence_bounds(s)) == s
     }
 }
+
+test "sentence indices and counts" {
+    assert eq_indices(
+        unicode_segmentation.unicode_sentence_indices(
+            "Mr. Fox jumped. The dog was too lazy.",
+        ),
+        [(0, "Mr. "), (4, "Fox jumped. "), (16, "The dog was too lazy.")],
+    )
+    assert eq_indices(unicode_segmentation.unicode_sentence_indices(""), [])
+    assert eq_indices(unicode_segmentation.unicode_sentence_indices(" "), [])
+    assert unicode_segmentation.word_count(
+        "The quick fox can't jump 32.3 feet, right?") == 8
+    assert unicode_segmentation.word_count("") == 0
+    assert unicode_segmentation.sentence_count(
+        "ঢাকা বাংলাদেশের রাজধানী। এটি বড় শহর।") == 2
+    assert unicode_segmentation.sentence_count("...") == 0
+}
+
+test "grapheme truncate and reverse" {
+    assert unicode_segmentation.grapheme_truncate("বাংলাদেশ", 2, true) == "বাংলা"
+    assert unicode_segmentation.grapheme_truncate("বাংলাদেশ", 0, true) == ""
+    assert unicode_segmentation.grapheme_truncate("ঢাকা", 99, true) == "ঢাকা"
+    assert unicode_segmentation.grapheme_truncate("👨‍👩‍👧‍👦🇧🇩ok", 2, true)
+        == "👨‍👩‍👧‍👦🇧🇩"
+    assert unicode_segmentation.grapheme_reverse("ঢাকা", true) == "কাঢা"
+    assert unicode_segmentation.grapheme_reverse("a🇧🇩b", true) == "b🇧🇩a"
+    assert unicode_segmentation.grapheme_reverse("", true) == ""
+    assert unicode_segmentation.grapheme_reverse(
+        unicode_segmentation.grapheme_reverse("ক্ষত্রিয়", true), true)
+        == "ক্ষত্রিয়"
+}
+
+test "grapheme boundary offsets" {
+    // "ঢাকা" is two 6-byte clusters: boundaries at 0, 6, 12.
+    assert unicode_segmentation.is_grapheme_boundary("ঢাকা", 0, true)
+    assert unicode_segmentation.is_grapheme_boundary("ঢাকা", 6, true)
+    assert unicode_segmentation.is_grapheme_boundary("ঢাকা", 12, true)
+    assert !unicode_segmentation.is_grapheme_boundary("ঢাকা", 3, true)
+    assert !unicode_segmentation.is_grapheme_boundary("ঢাকা", 13, true)
+    assert unicode_segmentation.is_grapheme_boundary("", 0, true)
+    assert !unicode_segmentation.is_grapheme_boundary("", 1, true)
+    // Legacy mode has more boundaries inside a conjunct.
+    assert !unicode_segmentation.is_grapheme_boundary("ক্ষ", 6, true)
+    assert unicode_segmentation.is_grapheme_boundary("ক্ষ", 6, false)
+}
