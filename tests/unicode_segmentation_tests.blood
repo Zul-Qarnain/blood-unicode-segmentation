@@ -1,0 +1,274 @@
+namespace unicode_segmentation.tests
+
+// Test vectors from the Rust unicode-segmentation 1.14.0
+// documentation and test suite (MIT OR Apache-2.0, see
+// README attribution), the official Unicode 18.0.0 UAX #29
+// vectors in unicode_vectors.blood, plus Bangla, emoji and
+// edge cases of our own verified against the Rust crate.
+
+fn eq(a: Vec<str>, b: Vec<str>) -> bool {
+    if a.len() != b.len() {
+        return false
+    }
+    for i in 0..a.len() {
+        if a[i] != b[i] {
+            return false
+        }
+    }
+    true
+}
+
+fn eq_indices(a: Vec<(u64, str)>, b: Vec<(u64, str)>) -> bool {
+    if a.len() != b.len() {
+        return false
+    }
+    for i in 0..a.len() {
+        if a[i].0 != b[i].0 || a[i].1 != b[i].1 {
+            return false
+        }
+    }
+    true
+}
+
+fn joined(parts: Vec<str>) -> str {
+    let out = ""
+    for i in 0..parts.len() {
+        out.push(parts[i])
+    }
+    out
+}
+
+test "unicode version" {
+    assert unicode_segmentation.unicode_version() == (18, 0, 0)
+}
+
+test "graphemes from the Rust docs" {
+    assert eq(
+        unicode_segmentation.graphemes("a\u{310}e\u{301}o\u{308}\u{332}\r\n", true),
+        ["a\u{310}", "e\u{301}", "o\u{308}\u{332}", "\r\n"],
+    )
+    assert eq(
+        unicode_segmentation.graphemes("a\r\nb🇷🇺🇸🇹", true),
+        ["a", "\r\n", "b", "🇷🇺", "🇸🇹"],
+    )
+    assert eq_indices(
+        unicode_segmentation.grapheme_indices("a\u{310}e\u{301}o\u{308}\u{332}\r\n", true),
+        [(0, "a\u{310}"), (3, "e\u{301}"), (6, "o\u{308}\u{332}"), (11, "\r\n")],
+    )
+}
+
+test "bangla grapheme clusters" {
+    // Extended clusters keep conjuncts and vowel signs with
+    // their base; legacy clusters break at GB9a/GB9c.
+    assert eq(unicode_segmentation.graphemes("ক্ষ", true), ["ক্ষ"])
+    assert eq(unicode_segmentation.graphemes("ক্ষ", false), ["ক্", "ষ"])
+    assert eq(unicode_segmentation.graphemes("স্ত্রী", true), ["স্ত্রী"])
+    assert eq(unicode_segmentation.graphemes("কি", true), ["কি"])
+    assert eq(unicode_segmentation.graphemes("কি", false), ["ক", "ি"])
+    assert eq(unicode_segmentation.graphemes("ঢাকা", true), ["ঢা", "কা"])
+    assert eq(
+        unicode_segmentation.graphemes("বাংলাদেশ", true),
+        ["বাং", "লা", "দে", "শ"],
+    )
+    assert eq(
+        unicode_segmentation.graphemes("ক্ষত্রিয়", true),
+        ["ক্ষ", "ত্রি", "য়"],
+    )
+    assert eq(
+        unicode_segmentation.graphemes("আমি বাংলায় গান গাই।", true),
+        ["আ", "মি", " ", "বাং", "লা", "য়", " ", "গা", "ন", " ", "গা", "ই", "।"],
+    )
+    assert unicode_segmentation.grapheme_count("বাংলাদেশ", true) == 4
+    assert unicode_segmentation.grapheme_count("ক্ষ", true) == 1
+}
+
+test "bangla zwj and zwnj" {
+    // ZWJ after the virama keeps the conjunct together in
+    // extended mode; ZWNJ explicitly breaks it.
+    assert eq(unicode_segmentation.graphemes("ক্\u{200d}ষ", true), ["ক্\u{200d}ষ"])
+    assert eq(
+        unicode_segmentation.graphemes("ক্\u{200c}ষ", true),
+        ["ক্\u{200c}", "ষ"],
+    )
+    assert eq(unicode_segmentation.graphemes("র্য", true), ["র্য"])
+}
+
+test "emoji grapheme clusters" {
+    assert eq(unicode_segmentation.graphemes("👨‍👩‍👧‍👦", true), ["👨‍👩‍👧‍👦"])
+    assert eq(unicode_segmentation.graphemes("👩‍🔬", true), ["👩‍🔬"])
+    assert eq(unicode_segmentation.graphemes("🇧🇩", true), ["🇧🇩"])
+    assert eq(unicode_segmentation.graphemes("🇧🇩🇮🇳", true), ["🇧🇩", "🇮🇳"])
+    assert eq(unicode_segmentation.graphemes("1️⃣", true), ["1️⃣"])
+    assert eq(unicode_segmentation.graphemes("👍🏽", true), ["👍🏽"])
+    assert eq(unicode_segmentation.graphemes("🏳️‍🌈", true), ["🏳️‍🌈"])
+    assert eq(unicode_segmentation.graphemes("😌👎🏼", true), ["😌", "👎🏼"])
+    // Two skin-tone modifiers after one base stay attached.
+    assert eq(
+        unicode_segmentation.graphemes("\u{1F938}\u{1F3FE}\u{1F3FE}", true),
+        ["\u{1F938}\u{1F3FE}\u{1F3FE}"],
+    )
+}
+
+test "grapheme edge cases" {
+    assert eq(unicode_segmentation.graphemes("", true), [])
+    assert eq(unicode_segmentation.graphemes("", false), [])
+    assert eq(unicode_segmentation.graphemes(" ", true), [" "])
+    assert eq(unicode_segmentation.graphemes("\r\n", true), ["\r\n"])
+    assert eq(unicode_segmentation.graphemes("\n\r\n\r", true), ["\n", "\r\n", "\r"])
+    assert unicode_segmentation.grapheme_count("", true) == 0
+    // Prepend joins forward only in extended mode, and never
+    // across a control (GB4/GB5 beat GB9b).
+    assert eq(
+        unicode_segmentation.graphemes("\u{600}\u{20}\u{20}", true),
+        ["\u{600}\u{20}", "\u{20}"],
+    )
+    assert eq(
+        unicode_segmentation.graphemes("\u{600}\u{20}\u{20}", false),
+        ["\u{600}", "\u{20}", "\u{20}"],
+    )
+    assert eq(unicode_segmentation.graphemes("\u{06DD}\r", true), ["\u{06DD}", "\r"])
+    // GB9c with a bare linker: extended joins, legacy breaks.
+    assert eq(
+        unicode_segmentation.graphemes("\u{94d}\u{93c}\u{915}", true),
+        ["\u{94d}\u{93c}\u{915}"],
+    )
+    assert eq(
+        unicode_segmentation.graphemes("\u{94d}\u{93c}\u{915}", false),
+        ["\u{94d}\u{93c}", "\u{915}"],
+    )
+}
+
+test "words from the Rust docs" {
+    assert eq(
+        unicode_segmentation.unicode_words(
+            "The quick (\"brown\") fox can't jump 32.3 feet, right?",
+        ),
+        ["The", "quick", "brown", "fox", "can't", "jump", "32.3", "feet", "right"],
+    )
+    assert eq_indices(
+        unicode_segmentation.unicode_word_indices(
+            "The quick (\"brown\") fox can't jump 32.3 feet, right?",
+        ),
+        [
+            (0, "The"), (4, "quick"), (12, "brown"), (20, "fox"),
+            (24, "can't"), (30, "jump"), (35, "32.3"), (40, "feet"),
+            (46, "right"),
+        ],
+    )
+    assert eq(
+        unicode_segmentation.split_word_bounds("The quick (\"brown\")  fox"),
+        ["The", " ", "quick", " ", "(", "\"", "brown", "\"", ")", "  ", "fox"],
+    )
+    assert eq_indices(
+        unicode_segmentation.split_word_bound_indices("Brr, it's 29.3°F!"),
+        [
+            (0, "Brr"), (3, ","), (4, " "), (5, "it's"), (9, " "),
+            (10, "29.3"), (14, "°"), (16, "F"), (17, "!"),
+        ],
+    )
+}
+
+test "bangla words" {
+    assert eq(
+        unicode_segmentation.unicode_words("আমি বাংলায় গান গাই।"),
+        ["আমি", "বাংলায়", "গান", "গাই"],
+    )
+    assert eq(
+        unicode_segmentation.split_word_bounds("ঢাকা বাংলাদেশের রাজধানী।"),
+        ["ঢাকা", " ", "বাংলাদেশের", " ", "রাজধানী", "।"],
+    )
+    assert eq(unicode_segmentation.unicode_words("ক্ষত্রিয়"), ["ক্ষত্রিয়"])
+}
+
+test "word edge cases" {
+    assert eq(unicode_segmentation.unicode_words(""), [])
+    assert eq(unicode_segmentation.split_word_bounds(""), [])
+    assert eq(unicode_segmentation.unicode_words(" "), [])
+    assert eq(unicode_segmentation.split_word_bounds(" "), [" "])
+    assert eq(unicode_segmentation.split_word_bounds("\r\n"), ["\r\n"])
+    assert eq(unicode_segmentation.unicode_words("don't"), ["don't"])
+    assert eq(unicode_segmentation.unicode_words("3,000.50"), ["3,000.50"])
+    assert eq(unicode_segmentation.unicode_words("hello_world"), ["hello_world"])
+    assert eq(unicode_segmentation.unicode_words("a.b"), ["a.b"])
+    assert eq(unicode_segmentation.unicode_words("U.S.A. today"), ["U.S.A", "today"])
+    // Emoji are word segments but not words.
+    assert eq(unicode_segmentation.unicode_words("👨‍👩‍👧‍👦"), [])
+    assert eq(
+        unicode_segmentation.split_word_bounds("👨‍👩‍👧‍👦"),
+        ["👨‍👩‍👧‍👦"],
+    )
+    assert eq(
+        unicode_segmentation.split_word_bounds("🇦🇫🇦🇽🇦🇱"),
+        ["🇦🇫", "🇦🇽", "🇦🇱"],
+    )
+}
+
+test "sentences from the Rust docs" {
+    assert eq(
+        unicode_segmentation.unicode_sentences(
+            "Mr. Fox jumped. [...] The dog was too lazy.",
+        ),
+        ["Mr. ", "Fox jumped. ", "The dog was too lazy."],
+    )
+    assert eq(
+        unicode_segmentation.split_sentence_bounds(
+            "Mr. Fox jumped. [...] The dog was too lazy.",
+        ),
+        ["Mr. ", "Fox jumped. ", "[...] ", "The dog was too lazy."],
+    )
+    assert eq_indices(
+        unicode_segmentation.split_sentence_bound_indices(
+            "Mr. Fox jumped. [...] The dog was too lazy.",
+        ),
+        [
+            (0, "Mr. "), (4, "Fox jumped. "), (16, "[...] "),
+            (22, "The dog was too lazy."),
+        ],
+    )
+}
+
+test "more sentences" {
+    assert eq(
+        unicode_segmentation.unicode_sentences("Hello world. How are you? Fine!"),
+        ["Hello world. ", "How are you? ", "Fine!"],
+    )
+    assert eq(
+        unicode_segmentation.unicode_sentences("3.14 is pi. Really?"),
+        ["3.14 is pi. ", "Really?"],
+    )
+    // The Bangla danda ends a sentence.
+    assert eq(
+        unicode_segmentation.unicode_sentences(
+            "ঢাকা বাংলাদেশের রাজধানী। এটি বড় শহর।",
+        ),
+        ["ঢাকা বাংলাদেশের রাজধানী। ", "এটি বড় শহর।"],
+    )
+}
+
+test "sentence edge cases" {
+    assert eq(unicode_segmentation.unicode_sentences(""), [])
+    assert eq(unicode_segmentation.split_sentence_bounds(""), [])
+    assert eq(unicode_segmentation.unicode_sentences(" "), [])
+    assert eq(unicode_segmentation.split_sentence_bounds(" "), [" "])
+    assert eq(unicode_segmentation.split_sentence_bounds("\r\n"), ["\r\n"])
+    assert eq(unicode_segmentation.unicode_sentences("👨‍👩‍👧‍👦"), [])
+}
+
+test "segments always join back to the input" {
+    let samples = [
+        "আমি বাংলায় গান গাই।",
+        "The quick (\"brown\") fox can't jump 32.3 feet, right?",
+        "👨‍👩‍👧‍👦🇧🇩1️⃣",
+        "a\u{310}e\u{301}\r\nb",
+        "Mr. Fox jumped. [...] The dog was too lazy.",
+        "",
+        " ",
+    ]
+    for i in 0..samples.len() {
+        let s = samples[i]
+        assert joined(unicode_segmentation.graphemes(s, true)) == s
+        assert joined(unicode_segmentation.graphemes(s, false)) == s
+        assert joined(unicode_segmentation.split_word_bounds(s)) == s
+        assert joined(unicode_segmentation.split_sentence_bounds(s)) == s
+    }
+}

@@ -1,0 +1,30 @@
+blood-unicode-segmentation
+Copyright (c) 2026 Mohammad Shihab Hossain
+Licensed under the MIT License; see LICENSE.
+
+This package is an independent Blood implementation of the
+behaviour of the Rust `unicode-segmentation` crate, version
+1.14.0:
+
+    unicode-segmentation — Grapheme Cluster, Word and
+    Sentence boundaries according to Unicode Standard
+    Annex #29
+    Copyright (c) 2012-2026 The Rust Project Developers
+    https://github.com/unicode-rs/unicode-segmentation
+    Licensed under MIT OR Apache-2.0
+
+Boundary rules, per-codepoint category tables (Unicode
+18.0.0, generated into src/tables.blood by
+tools/generate_tables.py from that crate's data, which is
+itself generated from the Unicode data files
+GraphemeBreakProperty, WordBreakProperty,
+SentenceBreakProperty and emoji-data) and test vectors were
+ported from that crate's documentation, tables and test
+suite, with attribution. A sampled subset of the official
+Unicode 18.0.0 UAX #29 test files (GraphemeBreakTest,
+WordBreakTest, SentenceBreakTest, unicode.org) ships in
+tests/unicode_vectors.blood. The Blood implementation,
+range-table format and boundary state machines were written
+for Blood. Known limits (whole-string API, no chunked
+cursor, no normalization or width measurement) are
+documented in README.md.

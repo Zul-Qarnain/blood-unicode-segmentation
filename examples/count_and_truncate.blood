@@ -1,0 +1,66 @@
+namespace unicode_segmentation.examples.count_and_truncate
+
+/// Count graphemes vs codepoints vs bytes for Bangla and
+/// emoji text, truncate without splitting a cluster, and
+/// split words and sentences. All data is fake. This package
+/// declares `caps: []`, so the example prints with `dbg`
+/// instead of stdio.
+/// Run: blood run unicode_segmentation.examples.count_and_truncate.main
+fn codepoints(s: str) -> u64 {
+    let n: u64 = 0
+    for _c in s.chars() {
+        n = n + 1
+    }
+    n
+}
+
+// First `limit` grapheme clusters, never half a conjunct or
+// half an emoji sequence.
+fn truncate_graphemes(s: str, limit: u64) -> str {
+    let parts = unicode_segmentation.graphemes(s, true)
+    let out = ""
+    for i in 0..parts.len() {
+        if i >= limit { break }
+        out.push(parts[i])
+    }
+    out
+}
+
+fn show(s: str) {
+    let _ = dbg(
+        "${s}: bytes=${s.len()} codepoints=${codepoints(s)} graphemes=${unicode_segmentation.grapheme_count(s, true)} legacy=${unicode_segmentation.grapheme_count(s, false)}",
+    )
+}
+
+pub fn main() {
+    show("hello")
+    show("ঢাকা")
+    show("বাংলাদেশ")
+    show("ক্ষত্রিয়")
+    show("আমি বাংলায় গান গাই।")
+    show("👨‍👩‍👧‍👦")
+    show("🇧🇩")
+    show("1️⃣")
+    show("café")
+
+    let _ = dbg("truncate বাংলাদেশ to 2 graphemes: ${truncate_graphemes("বাংলাদেশ", 2)}")
+    let _ = dbg("truncate 👨‍👩‍👧‍👦🇧🇩ok to 2 graphemes: ${truncate_graphemes("👨‍👩‍👧‍👦🇧🇩ok", 2)}")
+
+    let text = "ঢাকা বাংলাদেশের রাজধানী। এটি বড় শহর।"
+    let _ = dbg("words: ${unicode_segmentation.unicode_words(text)}")
+    let _ = dbg("sentences: ${unicode_segmentation.unicode_sentences(text)}")
+    let _ = dbg(
+        "english words: ${unicode_segmentation.unicode_words("The quick fox can't jump 32.3 feet, right?")}",
+    )
+    let _ = dbg("grapheme indices: ${unicode_segmentation.grapheme_indices("ঢাকা", true)}")
+    let _ = dbg("word indices: ${unicode_segmentation.unicode_word_indices(text)}")
+    let _ = dbg("word bounds: ${unicode_segmentation.split_word_bounds(text)}")
+    let _ = dbg(
+        "word bound indices: ${unicode_segmentation.split_word_bound_indices("Brr, it's 29.3°F!")}",
+    )
+    let _ = dbg("sentence bounds: ${unicode_segmentation.split_sentence_bounds(text)}")
+    let _ = dbg(
+        "sentence bound indices: ${unicode_segmentation.split_sentence_bound_indices(text)}",
+    )
+    let _ = dbg("unicode version: ${unicode_segmentation.unicode_version()}")
+}
