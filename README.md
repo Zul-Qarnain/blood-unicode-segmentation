@@ -4,6 +4,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Blood 0.0.26](https://img.shields.io/badge/Blood-0.0.26-red.svg)](https://github.com/anomalyco/blood)
 [![Tests](https://img.shields.io/badge/tests-32%20offline-brightgreen.svg)](#develop)
+[![BloodPkg](https://bloodpkg.org/badge/zul-qarnain/blood-unicode-segmentation.svg)](https://bloodpkg.org/pkg/zul-qarnain/blood-unicode-segmentation/)
 
 **Grapheme cluster, word and sentence boundaries for
 [Blood](https://github.com/anomalyco/blood)** — split text
